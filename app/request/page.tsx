@@ -45,7 +45,17 @@ export default function RequestPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const preview = start && end ? previewRequest(start, end, bankHolidays) : null;
+  // Only the current holiday year is open for booking. Next year stays closed for now.
+  const firstDay = `${HOLIDAY_YEAR}-01-01`;
+  const lastDay = `${HOLIDAY_YEAR}-12-31`;
+  const closed =
+    start > lastDay || end > lastDay
+      ? `Booking for ${HOLIDAY_YEAR + 1} isn't open yet. Please choose dates up to 31 December ${HOLIDAY_YEAR}.`
+      : (start && start < firstDay) || (end && end < firstDay)
+        ? `Please choose dates from 1 January ${HOLIDAY_YEAR}.`
+        : "";
+
+  const preview = start && end && !closed ? previewRequest(start, end, bankHolidays) : null;
 
   // Ask the database whether the team is close to its limit (it never names colleagues).
   useEffect(() => {
@@ -125,6 +135,8 @@ export default function RequestPage() {
               <input
                 id="start"
                 type="date"
+                min={firstDay}
+                max={lastDay}
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
                 className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
@@ -137,7 +149,8 @@ export default function RequestPage() {
               <input
                 id="end"
                 type="date"
-                min={start}
+                min={start || firstDay}
+                max={lastDay}
                 value={end}
                 onChange={(e) => setEnd(e.target.value)}
                 className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
@@ -171,6 +184,10 @@ export default function RequestPage() {
                 </details>
               )}
             </div>
+          ) : closed ? (
+            <p role="alert" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+              {closed}
+            </p>
           ) : !start || !end ? (
             <p className="text-sm text-slate-500 dark:text-slate-300">
               Choose your first and last day off to see how many days it uses.
