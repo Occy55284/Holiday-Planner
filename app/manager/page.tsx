@@ -73,6 +73,17 @@ export default async function ManagerDashboard() {
   const today = toKey(new Date());
   const todayWorking = isWorkingDay(parseKey(today), bankHolidays);
 
+  // Who in a team is off on a day, by name. Requests still waiting are marked.
+  function namesOff(day: string, teamId: string) {
+    return reqs
+      .filter((r) => empById.get(r.employee_id)?.team_id === teamId && r.start_date <= day && r.end_date >= day)
+      .map((r) => ({
+        id: r.id,
+        name: empById.get(r.employee_id)?.full_name ?? "Unknown",
+        pending: r.status === "pending",
+      }));
+  }
+
   const items: DecisionItem[] = reqs
     .filter((r) => r.status === "pending" || r.status === "cancellation_pending")
     .map((r) => {
@@ -126,9 +137,13 @@ export default async function ManagerDashboard() {
 
         <Card>
           <h2 className="mb-3 font-semibold">Away today (against each team&apos;s limit)</h2>
+          {!todayWorking && (
+            <p className="mb-3 text-sm text-slate-500 dark:text-slate-300">Today is not a working day.</p>
+          )}
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {teams.map((t) => {
-              const n = todayWorking ? offOn(today, t.id) : 0;
+              const away = todayWorking ? namesOff(today, t.id) : [];
+              const n = away.length;
               return (
                 <li key={t.id} className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
                   <p className="text-sm font-medium">{t.name}</p>
@@ -136,7 +151,17 @@ export default async function ManagerDashboard() {
                     {n} <span className="text-base font-normal">of {t.max_off_at_once}</span>
                   </p>
                   {n >= t.max_off_at_once && (
-                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">At limit</p>
+                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">{n > t.max_off_at_once ? "Over the limit" : "At limit"}</p>
+                  )}
+                  {away.length > 0 && (
+                    <ul className="mt-1 text-sm">
+                      {away.map((a) => (
+                        <li key={a.id}>
+                          {a.name}
+                          {a.pending && <span className="text-slate-500 dark:text-slate-300"> (not yet approved)</span>}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </li>
               );
