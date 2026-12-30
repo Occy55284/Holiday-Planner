@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Header from "@/components/Header";
 import CancelButton from "@/components/CancelButton";
+import LeaveBar from "@/components/LeaveBar";
 import { Card, StatusBadge } from "@/components/ui";
 import { getBankHolidays, getMe } from "@/lib/data";
 import { HOLIDAY_YEAR } from "@/lib/config";
@@ -77,9 +78,9 @@ export default async function EmployeeDashboard() {
           </p>
           <p className="text-7xl font-bold text-teal">{available}</p>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-            {annual} annual + {carried} carried over{adjust ? ` + ${adjust} adjustment` : ""} −{" "}
-            {taken + upcoming} booked
+            out of {annual + carried + adjust} days this year
           </p>
+          <LeaveBar total={annual + carried + adjust} taken={taken} booked={upcoming} pending={pending} />
           <Link
             href="/request"
             className="mt-4 inline-block h-12 rounded-lg bg-teal px-8 font-semibold leading-[3rem] text-white hover:opacity-90"
