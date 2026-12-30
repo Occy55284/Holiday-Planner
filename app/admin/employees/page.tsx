@@ -111,7 +111,39 @@ export default async function EmployeeList({
           </form>
         </Card>
 
-        <Card className="overflow-x-auto p-0">
+        {/* Phones get a stacked list, so nothing is cut off at the side. */}
+        <Card className="sm:hidden">
+          <p className="text-sm text-slate-500 dark:text-slate-300">
+            {rows.length} {rows.length === 1 ? "person" : "people"}
+          </p>
+          <ul className="divide-y divide-slate-200 dark:divide-white/10">
+            {rows.map((e) => (
+              <li key={e.id}>
+                <Link href={`/admin/employees/${e.id}`} className="flex items-center justify-between gap-3 py-3">
+                  <span className="min-w-0">
+                    <span className="block font-medium text-teal underline">{e.full_name}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-300">
+                      {e.employee_number} · {teamName.get(e.team_id)} · {roleText[e.role]}
+                    </span>
+                    {e.status !== "active" && (
+                      <span className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusStyle[e.status]}`}>
+                        {e.status[0].toUpperCase() + e.status.slice(1)}
+                      </span>
+                    )}
+                    {!e.auth_user_id && <span className="block text-xs">No login yet</span>}
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block text-lg font-bold">{balance.get(e.id) ?? "–"}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-300">days left</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {rows.length === 0 && <p className="text-sm">No one matches these filters.</p>}
+        </Card>
+
+        <Card className="overflow-x-auto p-0 max-sm:hidden">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="p-4 text-left text-sm text-slate-500 dark:text-slate-300">
               {rows.length} {rows.length === 1 ? "person" : "people"}
