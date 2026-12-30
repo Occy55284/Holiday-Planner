@@ -11,6 +11,12 @@ import { isWeekend, toKey } from "@/lib/days";
 type Emp = { id: string; full_name: string; team_id: string };
 type Req = { employee_id: string; start_date: string; end_date: string; status: string };
 
+// Phones don't have room for full names: "Priya Shah" becomes "Priya S."
+function shortName(full: string) {
+  const parts = full.trim().split(/\s+/);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : full;
+}
+
 // Screen 5: the planner. Replaces the Excel sheet: names across the top, dates down the left.
 export default async function Planner({
   searchParams,
@@ -139,14 +145,15 @@ export default async function Planner({
           <li><span className="mr-1 inline-block h-3 w-3 rounded bg-sky-300 dark:bg-sky-700" /> Bank holiday (BH)</li>
         </ul>
 
-        <Card className="overflow-x-auto p-0 print:overflow-visible print:shadow-none">
+        <Card className="relative overflow-x-auto max-sm:p-0! print:overflow-visible print:shadow-none">
           <table className="w-full border-collapse text-sm print:text-[7px] print:leading-tight">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 bg-white p-2 text-left print:p-0.5 dark:bg-[#12273a]">Date</th>
+                <th className="sticky left-0 z-10 bg-white p-1.5 text-left sm:p-2 print:p-0.5 dark:bg-[#12273a]">Date</th>
                 {people.map((p) => (
-                  <th key={p.id} className="min-w-20 p-2 text-left align-bottom text-xs print:min-w-0 print:break-words print:p-0.5 print:text-[7px]">
-                    {p.full_name}
+                  <th key={p.id} className="min-w-12 p-1 text-left sm:min-w-20 sm:p-2 align-bottom text-xs print:min-w-0 print:break-words print:p-0.5 print:text-[7px]">
+                    <span className="sm:hidden print:hidden" aria-hidden>{shortName(p.full_name)}</span>
+                    <span className="max-sm:sr-only print:not-sr-only">{p.full_name}</span>
                     <span className="block font-normal text-slate-500 dark:text-slate-300">
                       {balance.get(p.id) ?? "–"} left
                     </span>
@@ -167,7 +174,7 @@ export default async function Planner({
                   <tr key={key} className="border-t border-slate-200 dark:border-white/10">
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 whitespace-nowrap bg-white p-2 text-left font-medium print:p-0.5 dark:bg-[#12273a]"
+                      className="sticky left-0 z-10 whitespace-nowrap bg-white p-1.5 text-left font-medium sm:p-2 print:p-0.5 dark:bg-[#12273a]"
                     >
                       {d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}
                     </th>
@@ -181,7 +188,7 @@ export default async function Planner({
                       else if (r?.status === "pending") { cls = "bg-amber-400 text-navy"; label = "P"; }
                       else if (r?.status === "cancellation_pending") { cls = "bg-violet-400 text-navy"; label = "C"; }
                       return (
-                        <td key={p.id} className={`p-2 text-center font-semibold print:p-0 ${cls}`}>
+                        <td key={p.id} className={`p-1 text-center font-semibold sm:p-2 print:p-0 ${cls}`}>
                           {label}
                         </td>
                       );
