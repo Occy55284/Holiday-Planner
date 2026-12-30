@@ -28,6 +28,20 @@ export default function DecisionList({ items }: { items: DecisionItem[] }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Approving is a single tap, so ask first to catch slips of the thumb.
+  function approve(r: DecisionItem) {
+    const question = r.isCancellation
+      ? `Cancel ${r.who}'s holiday, ${r.dates}?`
+      : `Approve ${r.who}'s holiday, ${r.dates}?`;
+    if (window.confirm(question)) decide(r.id, "approve");
+  }
+
+  // Start each decline with an empty box, so a reason never carries over to another person.
+  function openDecline(id: string | null) {
+    setDeclining(id);
+    setReason("");
+  }
+
   async function decide(id: string, outcome: "approve" | "decline") {
     setBusy(id);
     setErrors((e) => ({ ...e, [id]: "" }));
@@ -41,8 +55,7 @@ export default function DecisionList({ items }: { items: DecisionItem[] }) {
       setErrors((e) => ({ ...e, [id]: error.message }));
       return;
     }
-    setDeclining(null);
-    setReason("");
+    openDecline(null);
     router.refresh();
   }
 
@@ -83,14 +96,14 @@ export default function DecisionList({ items }: { items: DecisionItem[] }) {
             ) : (
               <div className="flex gap-2">
                 <button
-                  onClick={() => decide(r.id, "approve")}
+                  onClick={() => approve(r)}
                   disabled={busy === r.id}
                   className="flex h-11 items-center gap-1 rounded-lg bg-teal px-4 font-semibold text-white disabled:opacity-50"
                 >
                   <Check size={18} aria-hidden /> {r.isCancellation ? "Allow cancel" : "Approve"}
                 </button>
                 <button
-                  onClick={() => setDeclining(r.id)}
+                  onClick={() => openDecline(r.id)}
                   disabled={busy === r.id}
                   className="flex h-11 items-center gap-1 rounded-lg border border-rose-600 px-4 font-semibold text-rose-700 disabled:opacity-50 dark:text-rose-300"
                 >
@@ -111,13 +124,23 @@ export default function DecisionList({ items }: { items: DecisionItem[] }) {
                 onChange={(e) => setReason(e.target.value)}
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
               />
+              <div className="flex gap-2">
               <button
                 disabled={reason.trim() === "" || busy === r.id}
                 onClick={() => decide(r.id, "decline")}
                 className="h-11 rounded-lg bg-rose-700 px-4 font-semibold text-white disabled:opacity-40"
               >
-                Confirm
+                {r.isCancellation ? "Confirm keep booking" : "Confirm decline"}
               </button>
+              <button
+                type="button"
+                onClick={() => openDecline(null)}
+                disabled={busy === r.id}
+                className="h-11 rounded-lg border border-slate-400 px-4 font-semibold disabled:opacity-50 dark:border-white/30"
+              >
+                Go back
+              </button>
+              </div>
             </div>
           )}
 

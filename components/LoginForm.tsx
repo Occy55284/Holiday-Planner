@@ -105,7 +105,7 @@ export default function LoginForm({ inactive }: { inactive: boolean }) {
               {busy ? "Signing in…" : "Sign in"}
             </button>
             <p className="text-center text-sm text-slate-500 dark:text-slate-300">
-              Forgotten your password? Ask your manager to send a reset link.
+              Forgotten your password? Ask your administrator to send a reset link.
             </p>
           </form>
         </div>

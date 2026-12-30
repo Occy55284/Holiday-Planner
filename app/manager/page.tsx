@@ -91,7 +91,8 @@ export default async function ManagerDashboard() {
       let cover = "No clashes";
       let coverLevel: DecisionItem["coverLevel"] = "ok";
       if (peak + 1 > limit) {
-        cover = `Over the limit: ${peak} of ${limit} already off on ${formatRange(peakDay, peakDay)}`;
+        const people = peak === 1 ? "person" : "people";
+        cover = `${team?.name ?? "The team"} already has ${peak} ${people} off on ${formatRange(peakDay, peakDay)} (limit ${limit})`;
         coverLevel = "over";
       } else if (peak + 1 === limit) {
         cover = `Would reach the limit (${limit} of ${limit}) on ${formatRange(peakDay, peakDay)}`;

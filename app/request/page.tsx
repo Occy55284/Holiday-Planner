@@ -7,19 +7,9 @@ import Header from "@/components/Header";
 import { Card } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { HOLIDAY_YEAR } from "@/lib/config";
-import { formatDate, previewRequest, toKey, type BankHolidays } from "@/lib/days";
+import { formatDate, previewRequest, type BankHolidays } from "@/lib/days";
 
 type Who = { id: string; name: string; role: "employee" | "manager" | "admin" };
-
-// First Monday that is at least three weeks away: a sensible default that meets the notice rule.
-function defaultDates() {
-  const d = new Date();
-  d.setDate(d.getDate() + 21);
-  while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
-  const end = new Date(d);
-  end.setDate(end.getDate() + 4);
-  return { start: toKey(d), end: toKey(end) };
-}
 
 // Screen 3: requesting holiday. Pick dates, see the cost, send. The database re-checks every rule.
 export default function RequestPage() {
@@ -27,8 +17,8 @@ export default function RequestPage() {
   const [who, setWho] = useState<Who | null>(null);
   const [available, setAvailable] = useState<number | null>(null);
   const [bankHolidays, setBankHolidays] = useState<BankHolidays>({});
-  const [start, setStart] = useState(defaultDates().start);
-  const [end, setEnd] = useState(defaultDates().end);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [comment, setComment] = useState("");
   const [warn, setWarn] = useState(false);
   const [error, setError] = useState("");
@@ -147,6 +137,7 @@ export default function RequestPage() {
               <input
                 id="end"
                 type="date"
+                min={start}
                 value={end}
                 onChange={(e) => setEnd(e.target.value)}
                 className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
@@ -180,6 +171,10 @@ export default function RequestPage() {
                 </details>
               )}
             </div>
+          ) : !start || !end ? (
+            <p className="text-sm text-slate-500 dark:text-slate-300">
+              Choose your first and last day off to see how many days it uses.
+            </p>
           ) : (
             <p role="alert" className="text-rose-700 dark:text-rose-300">
               The last day can&apos;t be before the first day.
